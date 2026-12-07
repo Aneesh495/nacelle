@@ -113,6 +113,8 @@ To verify all 25 F* modules and discharge all inductive proof obligations using 
 make verify
 ```
 
+The runner uses `fstar.exe` from `PATH` (the official release tarball bundles Z3). To point at a specific install instead, run `make verify FSTAR=/path/to/fstar.exe`.
+
 ### 4. Run the Flight Node and Ground Station Console
 
 Start the flight node on UDP port 8088:
