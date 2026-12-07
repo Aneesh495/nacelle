@@ -4,7 +4,21 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
-FSTAR="${FSTAR:-/Users/aneeshkrishna/.local/fstar/bin/fstar.exe}"
+# Resolve the F* binary: explicit $FSTAR, then fstar.exe on PATH, then the
+# default location used by the official binary release installer.
+if [[ -z "${FSTAR:-}" ]]; then
+  if command -v fstar.exe >/dev/null 2>&1; then
+    FSTAR="$(command -v fstar.exe)"
+  else
+    FSTAR="$HOME/.local/fstar/bin/fstar.exe"
+  fi
+fi
+if ! command -v "$FSTAR" >/dev/null 2>&1; then
+  echo "error: F* binary not found (tried: ${FSTAR})." >&2
+  echo "Install F* (https://github.com/FStarLang/FStar/releases) and put fstar.exe on PATH," >&2
+  echo "or run: FSTAR=/path/to/fstar.exe make verify" >&2
+  exit 2
+fi
 
 echo "=========================================================="
 echo " Nacelle F* Formal Verification Suite"
@@ -46,7 +60,12 @@ mkdir -p build/fstar_cache
 
 for MOD in "${MODULES[@]}"; do
   echo -n "[VERIFY] src/fstar/$MOD ... "
-  "$FSTAR" --include src/fstar --odir build/fstar_cache --cache_checked_modules "src/fstar/$MOD" > /dev/null 2>&1
+  if ! LOG="$("$FSTAR" --include src/fstar --odir build/fstar_cache --cache_checked_modules "src/fstar/$MOD" 2>&1)"; then
+    echo "FAILED"
+    echo "$LOG" >&2
+    echo "Verification stopped: $PASSED / $TOTAL modules verified before src/fstar/$MOD failed." >&2
+    exit 1
+  fi
   echo "PASSED"
   PASSED=$((PASSED + 1))
 done

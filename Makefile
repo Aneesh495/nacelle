@@ -3,7 +3,8 @@
 
 CC ?= clang
 CFLAGS ?= -std=c11 -Wall -Wextra -Wpedantic -O2 -Isrc/c/include
-FSTAR ?= /Users/aneeshkrishna/.local/fstar/bin/fstar.exe
+# Leave empty to let tools/run_fstar_verification.sh find fstar.exe on PATH.
+FSTAR ?=
 PYTHON ?= python3
 
 SRC_C = $(wildcard src/c/src/*.c)
@@ -53,7 +54,7 @@ build/bin/bench_throughput: tests/bench/bench_throughput.c build/obj/checksum.o 
 	$(CC) $(CFLAGS) -O3 $^ -o $@
 
 verify:
-	./tools/run_fstar_verification.sh
+	FSTAR="$(FSTAR)" ./tools/run_fstar_verification.sh
 
 test_c: $(TEST_BINS)
 	@echo "Running C unit test suite..."
