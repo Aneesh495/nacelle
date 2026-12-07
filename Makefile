@@ -58,10 +58,15 @@ verify:
 
 test_c: $(TEST_BINS)
 	@echo "Running C unit test suite..."
-	@for t in $(TEST_BINS); do \
+	@failed=""; \
+	for t in $(TEST_BINS); do \
 		echo "--> Running $$t ..."; \
-		$$t; \
-	done
+		$$t || failed="$$failed $$t"; \
+	done; \
+	if [ -n "$$failed" ]; then \
+		echo "C unit test failures:$$failed"; \
+		exit 1; \
+	fi
 
 test_integration: build/bin/nacelle_node
 	$(PYTHON) tools/ground_station/scenario_runner.py
