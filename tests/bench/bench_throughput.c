@@ -1,3 +1,7 @@
+/* clock_gettime/CLOCK_MONOTONIC/nanosleep are POSIX, not ISO C11: expose them
+   explicitly so the build works under -std=c11 on glibc as well as macOS. */
+#define _POSIX_C_SOURCE 200809L
+
 #include "nacelle/types.h"
 #include "nacelle/checksum.h"
 #include "nacelle/packet.h"
