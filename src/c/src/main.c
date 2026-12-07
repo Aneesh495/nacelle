@@ -1,3 +1,7 @@
+/* clock_gettime/CLOCK_MONOTONIC/nanosleep are POSIX, not ISO C11: expose them
+   explicitly so the build works under -std=c11 on glibc as well as macOS. */
+#define _POSIX_C_SOURCE 200809L
+
 #include "nacelle/types.h"
 #include "nacelle/checksum.h"
 #include "nacelle/packet.h"
@@ -13,6 +17,7 @@
 #include <stdlib.h>
 #include <signal.h>
 #include <unistd.h>
+#include <time.h>
 #include <string.h>
 
 static volatile bool s_keep_running = true;
@@ -213,7 +218,8 @@ int main(int argc, char **argv) {
 
         /* 100ms minor cycle pacing (or fast-forward if running test cycle mode) */
         if (max_cycles <= 0) {
-            usleep(100000); /* 100,000 microseconds = 100ms */
+            const struct timespec pace = { 0, 100000000L }; /* 100ms */
+            nanosleep(&pace, NULL);
         }
     }
 
