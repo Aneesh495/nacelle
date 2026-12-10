@@ -21,7 +21,7 @@ build/obj:
 	@mkdir -p build/obj build/bin
 
 build/obj/%.o: src/c/src/%.c | build/obj
-	$(CC) $(CFLAGS) -c $< -o $@
+	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
 
 build/bin/nacelle_node: $(OBJ_C) | build/obj
 	$(CC) $(CFLAGS) $(OBJ_C) -o $@
@@ -83,6 +83,8 @@ lint: check_dashes
 
 check_dashes:
 	$(PYTHON) tools/check_no_em_dashes.py
+
+-include $(OBJ_C:.o=.d)
 
 clean:
 	rm -rf build
