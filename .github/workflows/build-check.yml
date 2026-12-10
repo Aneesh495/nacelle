@@ -1,0 +1,31 @@
+name: C build and unit tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  c-unit:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run C unit tests
+        run: make -j2 test_c
+      - name: Rebuild after a header edit
+        run: |
+          make -q build/obj/checksum.o
+          touch src/c/include/nacelle/checksum.h
+          status=0
+          make -q build/obj/checksum.o || status=$?
+          test "$status" -eq 1
+          make -j2 test_c
