@@ -17,40 +17,40 @@ TEST_BINS = $(patsubst tests/c/%.c,build/bin/%,$(TEST_SRCS))
 
 all: build/bin/nacelle_node $(TEST_BINS) build/bin/bench_throughput
 
-build/obj:
-	@mkdir -p build/obj build/bin
+build/obj build/bin:
+	@mkdir -p $@
 
 build/obj/%.o: src/c/src/%.c | build/obj
 	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
 
-build/bin/nacelle_node: $(OBJ_C) | build/obj
+build/bin/nacelle_node: $(OBJ_C) | build/bin
 	$(CC) $(CFLAGS) $(OBJ_C) -o $@
 
-build/bin/test_checksum: tests/c/test_checksum.c build/obj/checksum.o | build/obj
+build/bin/test_checksum: tests/c/test_checksum.c build/obj/checksum.o | build/bin
 	$(CC) $(CFLAGS) $< build/obj/checksum.o -o $@
 
-build/bin/test_packet: tests/c/test_packet.c build/obj/packet.o | build/obj
+build/bin/test_packet: tests/c/test_packet.c build/obj/packet.o | build/bin
 	$(CC) $(CFLAGS) $< build/obj/packet.o -o $@
 
-build/bin/test_sequence: tests/c/test_sequence.c build/obj/sequence.o | build/obj
+build/bin/test_sequence: tests/c/test_sequence.c build/obj/sequence.o | build/bin
 	$(CC) $(CFLAGS) $< build/obj/sequence.o -o $@
 
-build/bin/test_queue: tests/c/test_queue.c build/obj/queue.o | build/obj
+build/bin/test_queue: tests/c/test_queue.c build/obj/queue.o | build/bin
 	$(CC) $(CFLAGS) $< build/obj/queue.o -o $@
 
-build/bin/test_fdir: tests/c/test_fdir.c build/obj/fdir.o | build/obj
+build/bin/test_fdir: tests/c/test_fdir.c build/obj/fdir.o | build/bin
 	$(CC) $(CFLAGS) $< build/obj/fdir.o -o $@
 
-build/bin/test_ring_buffer: tests/c/test_ring_buffer.c build/obj/ring_buffer.o | build/obj
+build/bin/test_ring_buffer: tests/c/test_ring_buffer.c build/obj/ring_buffer.o | build/bin
 	$(CC) $(CFLAGS) $< build/obj/ring_buffer.o -o $@
 
-build/bin/test_executive: tests/c/test_executive.c build/obj/executive.o build/obj/queue.o build/obj/sequence.o build/obj/telemetry.o build/obj/fdir.o build/obj/ring_buffer.o build/obj/checksum.o | build/obj
+build/bin/test_executive: tests/c/test_executive.c build/obj/executive.o build/obj/queue.o build/obj/sequence.o build/obj/telemetry.o build/obj/fdir.o build/obj/ring_buffer.o build/obj/checksum.o | build/bin
 	$(CC) $(CFLAGS) $^ -o $@
 
-build/bin/test_integration: tests/c/test_integration.c build/obj/checksum.o build/obj/packet.o build/obj/sequence.o build/obj/telemetry.o build/obj/queue.o build/obj/fdir.o build/obj/ring_buffer.o build/obj/executive.o | build/obj
+build/bin/test_integration: tests/c/test_integration.c build/obj/checksum.o build/obj/packet.o build/obj/sequence.o build/obj/telemetry.o build/obj/queue.o build/obj/fdir.o build/obj/ring_buffer.o build/obj/executive.o | build/bin
 	$(CC) $(CFLAGS) $^ -o $@
 
-build/bin/bench_throughput: tests/bench/bench_throughput.c build/obj/checksum.o build/obj/packet.o build/obj/queue.o | build/obj
+build/bin/bench_throughput: tests/bench/bench_throughput.c build/obj/checksum.o build/obj/packet.o build/obj/queue.o | build/bin
 	$(CC) $(CFLAGS) -O3 $^ -o $@
 
 verify:
