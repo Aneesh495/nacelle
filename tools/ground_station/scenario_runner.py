@@ -132,6 +132,12 @@ def run_scenarios(binary_path: str, port: int = 9933):
     return 0 if all_passed else 1
 
 if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description="Run Nacelle end-to-end flight mission scenarios."
+    )
+    parser.parse_args()
     root_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     bin_path = os.path.join(root_dir, "build", "bin", "nacelle_node")
     sys.exit(run_scenarios(bin_path, port=9933))
