@@ -67,6 +67,7 @@ test_c: $(TEST_BINS)
 		echo "C unit test failures:$$failed"; \
 		exit 1; \
 	fi
+	sh tests/c/test_cli_args.sh build/bin/nacelle_node
 
 test_integration: build/bin/nacelle_node
 	$(PYTHON) tools/ground_station/scenario_runner.py

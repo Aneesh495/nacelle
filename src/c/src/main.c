@@ -161,15 +161,60 @@ static void task_telemetry_downlink(void *ctx) {
     }
 }
 
+static void print_usage(FILE *out) {
+    fputs("Usage: nacelle_node [--port PORT] [--cycles COUNT]\n", out);
+    fputs("  --port PORT      UDP port, 0-65535 (default 8088)\n", out);
+    fputs("  --cycles COUNT   stop after COUNT minor cycles (default: run until stopped)\n", out);
+    fputs("  -h, --help       show this help and exit\n", out);
+}
+
+static int parse_bounded_long(const char *text, long min_value, long max_value, long *out) {
+    char *end = NULL;
+    long value;
+    if (text == NULL || text[0] == '\0') return -1;
+    value = strtol(text, &end, 10);
+    if (end == text || *end != '\0') return -1;
+    if (value < min_value || value > max_value) return -1;
+    *out = value;
+    return 0;
+}
+
 int main(int argc, char **argv) {
     uint16_t port = 8088;
     int max_cycles = -1;
 
     for (int i = 1; i < argc; ++i) {
-        if (strcmp(argv[i], "--port") == 0 && i + 1 < argc) {
-            port = (uint16_t)atoi(argv[++i]);
-        } else if (strcmp(argv[i], "--cycles") == 0 && i + 1 < argc) {
-            max_cycles = atoi(argv[++i]);
+        if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) {
+            print_usage(stdout);
+            return 0;
+        } else if (strcmp(argv[i], "--port") == 0) {
+            long value = 0;
+            if (i + 1 >= argc) {
+                fputs("nacelle_node: --port requires a value\n", stderr);
+                print_usage(stderr);
+                return 2;
+            }
+            if (parse_bounded_long(argv[++i], 0, 65535, &value) != 0) {
+                fprintf(stderr, "nacelle_node: invalid port \"%s\"\n", argv[i]);
+                return 2;
+            }
+            port = (uint16_t)value;
+        } else if (strcmp(argv[i], "--cycles") == 0) {
+            long value = 0;
+            if (i + 1 >= argc) {
+                fputs("nacelle_node: --cycles requires a value\n", stderr);
+                print_usage(stderr);
+                return 2;
+            }
+            if (parse_bounded_long(argv[++i], 1, 2147483647L, &value) != 0) {
+                fprintf(stderr, "nacelle_node: invalid cycle count \"%s\"\n", argv[i]);
+                return 2;
+            }
+            max_cycles = (int)value;
+        } else {
+            fprintf(stderr, "nacelle_node: unknown argument \"%s\"\n", argv[i]);
+            print_usage(stderr);
+            return 2;
         }
     }
 
