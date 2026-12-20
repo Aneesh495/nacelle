@@ -56,7 +56,7 @@ build/bin/bench_throughput: tests/bench/bench_throughput.c build/obj/checksum.o 
 verify:
 	FSTAR="$(FSTAR)" ./tools/run_fstar_verification.sh
 
-test_c: $(TEST_BINS)
+test_c: $(TEST_BINS) build/bin/nacelle_node
 	@echo "Running C unit test suite..."
 	@failed=""; \
 	for t in $(TEST_BINS); do \
