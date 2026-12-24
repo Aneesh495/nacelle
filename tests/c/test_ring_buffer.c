@@ -35,17 +35,26 @@ static void test_ring_buffer_wraparound(void) {
     uint8_t dummy[500];
     assert(nacelle_ring_buffer_read(&rb, dummy, 500, NULL) == NACELLE_OK);
 
-    /* Write 700 bytes -> head wraps around 1024 boundary! */
-    memset(chunk, 0x55, 300);
-    assert(nacelle_ring_buffer_write(&rb, chunk, 300) == NACELLE_OK);
-    assert(nacelle_ring_buffer_write(&rb, chunk, 400) == NACELLE_OK);
+    /* Use distinct bytes on each side of the physical wrap. Checking only
+       length would let dropped, duplicated or reordered bytes pass. */
+    uint8_t second[700];
+    for (size_t i = 0; i < sizeof(second); ++i)
+        second[i] = (uint8_t)((i * 37u + 11u) % 251u);
+    assert(nacelle_ring_buffer_write(&rb, second, 300) == NACELLE_OK);
+    assert(nacelle_ring_buffer_write(&rb, second + 300, 400) == NACELLE_OK);
     assert(nacelle_ring_buffer_available(&rb) == 700);
 
-    /* Read back 700 bytes and verify */
+    /* Peeking across the wrap must neither reorder bytes nor consume them. */
     uint8_t out[700];
     size_t read_n = 0;
-    assert(nacelle_ring_buffer_read(&rb, out, 700, &read_n) == NACELLE_OK);
+    assert(nacelle_ring_buffer_peek(&rb, out, 700, &read_n) == NACELLE_OK);
     assert(read_n == 700);
+    assert(memcmp(second, out, 700) == 0);
+    assert(nacelle_ring_buffer_available(&rb) == 700);
+    assert(nacelle_ring_buffer_drop(&rb, 173) == NACELLE_OK);
+    assert(nacelle_ring_buffer_read(&rb, out, 700, &read_n) == NACELLE_ERR_BUFFER_UNDERFLOW);
+    assert(read_n == 527);
+    assert(memcmp(second + 173, out, 527) == 0);
     assert(nacelle_ring_buffer_available(&rb) == 0);
 }
 
